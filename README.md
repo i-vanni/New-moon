@@ -1,22 +1,26 @@
 # New Moon 🌙
 
-Una semplice app iOS in SwiftUI per scrivere e salvare un proposito personale. Il testo viene memorizzato sul dispositivo, senza account, server o connessione Internet.
-
-## Avvio
-
-1. Apri `NewMoon.xcodeproj` con Xcode su Mac.
-2. Scegli un simulatore iPhone oppure collega un iPhone.
-3. Premi **Run** (▶︎).
-
-Richiede Xcode 15 o successivo e iOS 17 o successivo. Per installarla su un iPhone reale, seleziona il tuo Team nelle impostazioni di firma del target.
+Un'app iOS innovativa per prendere appunti, organizzare idee e trovare rapidamente ciò che conta. Le note vengono salvate localmente sul dispositivo con SwiftUI e non richiedono account né connessione.
 
 ## Funzionalità
 
-- Interfaccia semplice in italiano, realizzata con SwiftUI.
-- Inserimento e salvataggio di un proposito.
-- Salvataggio locale con `AppStorage`.
+- Creazione, modifica ed eliminazione delle note.
+- Ricerca istantanea nei titoli e nei testi.
+- Categorie: Personale, Lavoro, Idee e Studio.
+- Note preferite fissate in cima alla lista.
+- Swipe per fissare o eliminare una nota.
+- Vista delle categorie con conteggio delle note.
+- Interfaccia scura, elegante e ottimizzata per iPhone e iPad.
+
+## Avvio
+
+1. Apri `NewMoon.xcodeproj` su macOS con Xcode.
+2. Seleziona un simulatore iPhone o iPad.
+3. Premi **Run** (▶︎).
+
+Richiede iOS 17 o successivo. Le informazioni vengono memorizzate localmente in formato JSON tramite `AppStorage`.
 
 ## Struttura
 
-- `NewMoon/` — sorgenti Swift dell’app.
-- `NewMoon.xcodeproj/` — progetto apribile direttamente in Xcode.
+- `NewMoon/` — sorgenti Swift dell'app.
+- `NewMoon.xcodeproj/` — progetto Xcode.
