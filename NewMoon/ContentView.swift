@@ -28,8 +28,6 @@ struct ContentView: View {
     @State private var editingNote: Note?
     @State private var showCategories = false
 
-    private let categories = ["Personale", "Lavoro", "Idee", "Studio"]
-
     private var filteredNotes: [Note] {
         notes
             .filter { searchText.isEmpty || $0.title.localizedCaseInsensitiveContains(searchText) || $0.body.localizedCaseInsensitiveContains(searchText) }
@@ -42,43 +40,40 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                background
+                LinearGradient(
+                    colors: [Color(red: 0.04, green: 0.06, blue: 0.16), Color(red: 0.13, green: 0.12, blue: 0.28)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
 
-                VStack(spacing: 0) {
-                    if notes.isEmpty {
-                        emptyState
-                    } else {
-                        notesList
-                    }
+                if notes.isEmpty {
+                    emptyState
+                } else {
+                    notesList
                 }
             }
             .navigationTitle("New Moon")
-            .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showCategories = true } label: {
+                        Image(systemName: "line.3.horizontal.decrease.circle")
+                    }
+                    .accessibilityLabel("Categorie")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        showEditor = true
                         editingNote = nil
+                        showEditor = true
                     } label: {
                         Image(systemName: "square.and.pencil")
                     }
                     .accessibilityLabel("Crea una nota")
                 }
-
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showCategories = true
-                    } label: {
-                        Image(systemName: "line.3.horizontal.decrease.circle")
-                    }
-                    .accessibilityLabel("Categorie")
-                }
             }
             .searchable(text: $searchText, prompt: "Cerca nelle note")
             .sheet(isPresented: $showEditor) {
-                EditorView(note: editingNote) { savedNote in
-                    save(savedNote)
-                }
+                EditorView(note: editingNote) { save($0) }
             }
             .sheet(isPresented: $showCategories) {
                 CategoryView(notes: notes)
@@ -86,15 +81,7 @@ struct ContentView: View {
             .onAppear(perform: loadNotes)
         }
         .tint(.purple)
-    }
-
-    private var background: some View {
-        LinearGradient(
-            colors: [Color(red: 0.04, green: 0.06, blue: 0.16), Color(red: 0.13, green: 0.12, blue: 0.28)],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea()
+        .preferredColorScheme(.dark)
     }
 
     private var emptyState: some View {
@@ -103,23 +90,22 @@ struct ContentView: View {
             Image(systemName: "moon.stars.fill")
                 .font(.system(size: 72))
                 .foregroundStyle(.purple.opacity(0.85))
-
             Text("La tua mente, più leggera")
                 .font(.title2.bold())
                 .foregroundStyle(.white)
-            Text("Crea la prima nota e inizia a raccogliere idee, progetti e ispirazioni.")
+            Text("Crea la prima nota e raccogli idee, progetti e ispirazioni.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.68))
                 .padding(.horizontal, 44)
-
             Button {
+                editingNote = nil
                 showEditor = true
             } label: {
                 Label("Crea una nota", systemImage: "plus")
                     .fontWeight(.semibold)
                     .padding(.horizontal, 20)
                     .padding(.vertical, 12)
-                    .background(.purple.opacity(0.8), in: Capsule())
+                    .background(.purple, in: Capsule())
             }
             Spacer()
         }
@@ -159,7 +145,6 @@ struct ContentView: View {
         .overlay {
             if filteredNotes.isEmpty {
                 ContentUnavailableView("Nessun risultato", systemImage: "magnifyingglass", description: Text("Prova una ricerca diversa."))
-                    .foregroundStyle(.white)
             }
         }
     }
@@ -183,6 +168,7 @@ struct ContentView: View {
             notes[index] = updated
         } else {
             var inserted = savedNote
+            inserted.createdAt = Date()
             inserted.modifiedAt = Date()
             notes.insert(inserted, at: 0)
         }
@@ -197,11 +183,10 @@ struct ContentView: View {
     }
 
     private func togglePin(_ note: Note) {
-        if let index = notes.firstIndex(where: { $0.id == note.id }) {
-            notes[index].isPinned.toggle()
-            notes[index].modifiedAt = Date()
-            persist()
-        }
+        guard let index = notes.firstIndex(where: { $0.id == note.id }) else { return }
+        notes[index].isPinned.toggle()
+        notes[index].modifiedAt = Date()
+        persist()
     }
 }
 
@@ -217,7 +202,6 @@ struct NoteCard: View {
                             .font(.headline)
                             .foregroundStyle(.white)
                     }
-
                     if !note.body.isEmpty {
                         Text(note.body)
                             .font(.subheadline)
@@ -225,9 +209,7 @@ struct NoteCard: View {
                             .lineLimit(3)
                     }
                 }
-
                 Spacer()
-
                 if note.isPinned {
                     Image(systemName: "pin.fill")
                         .font(.caption)
@@ -247,10 +229,7 @@ struct NoteCard: View {
         }
         .padding(16)
         .background(.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(.white.opacity(0.08), lineWidth: 1)
-        )
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(.white.opacity(0.08), lineWidth: 1))
     }
 
     private var categoryIcon: String {
@@ -264,7 +243,7 @@ struct NoteCard: View {
 }
 
 struct EditorView: View {
-    @Environment(\ .dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismiss
     @State private var title: String
     @State private var body: String
     @State private var category: String
@@ -290,14 +269,12 @@ struct EditorView: View {
                     TextField("Scrivi qualcosa...", text: $body, axis: .vertical)
                         .lineLimit(4...12)
                 }
-
                 Section("Organizzazione") {
                     Picker("Categoria", selection: $category) {
                         ForEach(["Personale", "Lavoro", "Idee", "Studio"], id: \.self) { item in
                             Text(item).tag(item)
                         }
                     }
-
                     Toggle("Fissa in cima", isOn: $isPinned)
                 }
             }
@@ -328,7 +305,7 @@ struct EditorView: View {
 }
 
 struct CategoryView: View {
-    @Environment(\ .dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismiss
     let notes: [Note]
 
     var body: some View {
